@@ -48,7 +48,7 @@ jobs:
         run: cargo test --locked --target x86_64-pc-windows-msvc
 
       - name: Upload plugin DLL
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: JavaExecutor-windows-${{ matrix.architecture }}
           path: dist/${{ matrix.architecture }}/JavaExecutor.dll
