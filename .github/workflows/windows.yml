@@ -1,25 +1,34 @@
-name: Windows x64 build
+name: Windows architecture builds
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x64
+            target: x86_64-pc-windows-msvc
+          - architecture: x86
+            target: i686-pc-windows-msvc
+          - architecture: arm64
+            target: aarch64-pc-windows-msvc
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: ${{ matrix.target }}
       - name: Build and test
         shell: pwsh
-        run: .\scripts\build.ps1
+        run: .\\scripts\\build.ps1 -Architecture ${{ matrix.architecture }}
       - name: Upload plugin DLL
         uses: actions/upload-artifact@v4
         with:
-          name: JavaExecutor-windows-x64
-          path: dist/JavaExecutor/JavaExecutor.dll
+          name: JavaExecutor-windows-${{ matrix.architecture }}
+          path: dist/${{ matrix.architecture }}/JavaExecutor.dll

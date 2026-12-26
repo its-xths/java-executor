@@ -1,6 +1,6 @@
 fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").map(|value| value == "windows").unwrap_or(false) {
-        let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "1.0.2".to_owned());
+        let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "1.0.3".to_owned());
         let binary_version = format!("{version}.0");
         let mut resource = winres::WindowsResource::new();
         resource.set("FileVersion", &binary_version);

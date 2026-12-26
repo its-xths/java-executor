@@ -1,7 +1,19 @@
 # Notepad++ Plugin List submission
 
-Java Executor v1 targets the 64-bit Notepad++ Plugin List. Once a release asset has been built and verified, `scripts/package.ps1` generates `dist/nppPluginList-entry-x64.json`.
+Java Executor is built as separate Windows binaries for x64, x86 (32-bit), and ARM64. The package script generates one Plugin List entry per architecture:
 
-Merge that generated object into the `npp-plugins` array in `src/pl.x64.json` in a fork of [notepad-plus-plus/nppPluginList](https://github.com/notepad-plus-plus/nppPluginList). Do not copy a placeholder hash. The generated `id` is the SHA-256 fingerprint of the exact release ZIP.
+- `dist/nppPluginList-entry-x64.json`
+- `dist/nppPluginList-entry-x86.json`
+- `dist/nppPluginList-entry-arm64.json`
 
-The release ZIP must contain `JavaExecutor.dll` at its root. The installed plugin folder and DLL name must both be `JavaExecutor`. Test listing, install, removal, and update in the Plugin Admin debug environment before submitting the pull request.
+Add each generated object only to its matching architecture list in a fork of [notepad-plus-plus/nppPluginList](https://github.com/notepad-plus-plus/nppPluginList):
+
+| Build | Plugin List file |
+| --- | --- |
+| x64 | `src/pl.x64.json` |
+| x86 | `src/pl.x86.json` |
+| ARM64 | `src/pl.arm64.json` |
+
+Do not put an x64 entry in `pl.x86.json`. The generated `id` is the SHA-256 fingerprint of the exact downloadable ZIP. Each ZIP must contain `JavaExecutor.dll` at its root. The installed plugin folder and DLL name must both be `JavaExecutor`.
+
+Submit only architectures whose packages have been built, tested in the matching Notepad++ build, published, and verified with Plugin Admin.
