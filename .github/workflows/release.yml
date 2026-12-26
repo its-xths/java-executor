@@ -3,13 +3,14 @@ name: Release Java Executor
 on:
   push:
     tags:
-      - v*
+      - "v*"
 
 permissions:
   contents: write
 
 jobs:
   build:
+    name: Build and package ${{ matrix.architecture }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -24,22 +25,46 @@ jobs:
           - architecture: arm64
             target: aarch64-pc-windows-msvc
             runner: windows-11-arm
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Build and test
+
+      - name: Build
         shell: pwsh
         run: .\scripts\build.ps1 -Architecture ${{ matrix.architecture }}
-      - name: Package release
+
+      - name: Run x64 host tests
+        if: matrix.architecture == 'x64'
+        shell: pwsh
+        run: cargo test --locked --target x86_64-pc-windows-msvc
+
+      - name: Verify tag version
         shell: pwsh
         run: |
           $version = $env:GITHUB_REF_NAME.Substring(1)
           $manifest = Get-Content Cargo.toml -Raw
-          if ($manifest -notmatch '(?m)^version = "([^"]+)"') { throw 'Could not read the Cargo package version.' }
-          if ($Matches[1] -ne $version) { throw "Tag version $version does not match Cargo.toml version $($Matches[1])." }
-          .\scripts\package.ps1 -RepositoryUrl "https://github.com/its-xths/java-executor" -Version $version -Architecture ${{ matrix.architecture }}
+          if ($manifest -notmatch '(?m)^version\s*=\s*"([^"]+)"') {
+              throw 'Could not read the Cargo package version.'
+          }
+          if ($Matches[1] -ne $version) {
+              throw "Tag version $version does not match Cargo.toml version $($Matches[1])."
+          }
+
+      - name: Package release
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          .\scripts\package.ps1 `
+            -RepositoryUrl "https://github.com/its-xths/java-executor" `
+            -Version $version `
+            -Architecture "${{ matrix.architecture }}"
+
       - name: Upload release files
         uses: actions/upload-artifact@v4
         with:
@@ -48,23 +73,22 @@ jobs:
             dist/JavaExecutor-v*.zip
             dist/JavaExecutor-v*.zip.sha256
             dist/nppPluginList-entry-${{ matrix.architecture }}.json
+          if-no-files-found: error
 
   publish:
+    name: Publish GitHub Release
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Download release files
+        uses: actions/download-artifact@v4
         with:
           pattern: JavaExecutor-release-*
           path: release-assets
           merge-multiple: true
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: release-assets/*
-      - name: Upload Plugin List entries
-        uses: actions/upload-artifact@v4
-        with:
-          name: JavaExecutor-PluginList-entries
-          path: release-assets/nppPluginList-entry-*.json
