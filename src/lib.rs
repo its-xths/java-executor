@@ -368,16 +368,16 @@ static mut SHORTCUT_COMPILE: ShortcutKey = ShortcutKey {
     key: 0x77,
 };
 static mut SHORTCUT_RUN: ShortcutKey = ShortcutKey {
-    is_ctrl: true,
-    is_alt: false,
-    is_shift: true,
-    key: 0x45,
-};
-static mut SHORTCUT_BUILD_RUN: ShortcutKey = ShortcutKey {
     is_ctrl: false,
     is_alt: false,
     is_shift: true,
     key: 0x79,
+};
+static mut SHORTCUT_BUILD_RUN: ShortcutKey = ShortcutKey {
+    is_ctrl: true,
+    is_alt: false,
+    is_shift: true,
+    key: 0x45,
 };
 static mut SHORTCUT_SHOW: ShortcutKey = ShortcutKey {
     is_ctrl: false,
@@ -1093,7 +1093,7 @@ unsafe fn create_controls(parent: HWND) {
         | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL;
     let input_style = WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_BORDER | WS_VSCROLL
         | ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN;
-    let title = create_child(parent, "STATIC", "Run your JAVA program straight from Notepad++", static_style, 12, 10, 260, 24, CMD_UI_TITLE, instance);
+    let title = create_child(parent, "STATIC", "By _ The Xths", static_style, 12, 10, 260, 24, CMD_UI_TITLE, instance);
     let status = create_child(parent, "STATIC", "Ready", static_style, 280, 10, 220, 24, CMD_UI_STATUS, instance);
     let _ = create_child(parent, "BUTTON", "Compile", button_style, 12, 42, 82, 30, CMD_UI_COMPILE, instance);
     let _ = create_child(parent, "BUTTON", "Compile && Run", button_style, 100, 42, 116, 30, CMD_UI_BUILD_RUN, instance);

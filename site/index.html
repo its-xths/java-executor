@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Java Executor, a Java plugin for Notepad++</title>
-<meta name="description" content="Compile and run Java from Notepad++. A native x64 plugin with a docked console and standard input.">
+<meta name="description" content="Compile and run Java from Notepad++. A native Windows plugin with x64, x86 and ARM64 builds, a docked console and standard input.">
 <meta property="og:title" content="Java Executor for Notepad++">
 <meta property="og:description" content="Compile and run Java from Notepad++, with a docked console and standard input.">
 <meta property="og:url" content="https://its-xths.github.io/java-executor/">
@@ -171,9 +171,9 @@ footer a:hover{color:var(--accent)}
       <h1>Run your Java program straight from Notepad++</h1>
       <p class="lede">Java Executor is a plugin I wrote in Rust. It compiles the file you have open, unsaved edits included, and runs it in a console docked under your code.</p>
       <div class="actions">
-        <a class="btn" href="https://github.com/its-xths/java-executor/releases/download/v1.0.2/JavaExecutor-v1.0.2-x64.zip">Download v1.0.2 (.zip)</a>
+        <a class="btn" href="https://github.com/its-xths/java-executor/releases">Download for your architecture</a>
         <a href="https://github.com/its-xths/java-executor">View source code</a>
-        <span class="fine">Windows x64, MIT license</span>
+        <span class="fine">Windows x64, x86 and ARM64 · MIT license</span>
       </div>
     </div>
     <figure class="logo-wrap" style="margin:0">
@@ -197,15 +197,15 @@ footer a:hover{color:var(--accent)}
         </div>
         <ul class="keys">
           <li><button data-cmd="compile">Compile <kbd>Shift + F8</kbd></button></li>
-          <li><button data-cmd="both">Compile &amp;&amp; Run <kbd>Shift + F10</kbd></button></li>
-          <li><button data-cmd="run">Run <kbd>Ctrl + Shift + E</kbd></button></li>
+          <li><button data-cmd="both">Compile &amp;&amp; Run <kbd>Ctrl + Shift + E</kbd></button></li>
+          <li><button data-cmd="run">Run <kbd>Shift + F10</kbd></button></li>
           <li><button data-cmd="clear">Clear Console <kbd>Ctrl + Shift + X</kbd></button></li>
         </ul>
         <p class="fine" style="margin-top:16px">Run uses the last successful build. Try compiling a good file, switching to the error, then pressing Run. In Notepad++ you can remap these under Settings, Shortcut Mapper, Plugin Commands. <kbd>Shift + F12</kbd> opens the console.</p>
       </div>
       <div class="sheet">
         <header><span>Example output</span><span id="status">Ready</span></header>
-        <div id="log" role="log" aria-live="polite"><span class="m">Press Shift + F10 to start.</span></div>
+        <div id="log" role="log" aria-live="polite"><span class="m">Press Shift + F10 to run.</span></div>
         <div class="stdin">
           <textarea id="stdin" rows="2" disabled aria-label="Standard input" placeholder="No program is waiting for input"></textarea>
           <button class="small" id="send" disabled>Send</button>
@@ -250,9 +250,10 @@ footer a:hover{color:var(--accent)}
 <section id="install" class="band">
   <div class="wrap">
     <h2>Install it in four steps</h2>
-    <p>You need 64-bit Notepad++ 8.4.3 or newer and a JDK that has both <code>java.exe</code> and <code>javac.exe</code>.</p>
+    <p>You need Notepad++ 8.4.3 or newer and a JDK with both <code>java.exe</code> and <code>javac.exe</code>. Download the package matching your Notepad++ architecture.</p>
+    <ul class="limits"><li><strong>x64:</strong> 64-bit Intel/AMD Windows Notepad++.</li><li><strong>x86:</strong> 32-bit Windows Notepad++.</li><li><strong>ARM64:</strong> ARM64 Windows Notepad++.</li></ul>
     <ol class="steps">
-      <li><div>Download <code>JavaExecutor-v1.0.2-x64.zip</code>.</div></li>
+      <li><div>Open the <a href="https://github.com/its-xths/java-executor/releases">GitHub Releases</a> page and download the ZIP matching your Notepad++ architecture (<code>x64</code>, <code>x86</code>, or <code>arm64</code>).</div></li>
       <li><div>Close Notepad++.</div></li>
       <li><div>Extract <code>JavaExecutor.dll</code> into the plugin folder.
         <div class="pathbox">
@@ -261,13 +262,13 @@ footer a:hover{color:var(--accent)}
         </div></div></li>
       <li><div>Start Notepad++ and open <strong>Plugins → Java Executor → Open Java Console</strong>.</div></li>
     </ol>
-    <a class="btn" href="https://github.com/its-xths/java-executor/releases/download/v1.0.2/JavaExecutor-v1.0.2-x64.zip">Download v1.0.2 (.zip)</a>
+    <a class="btn" href="https://github.com/its-xths/java-executor/releases">Download for your architecture</a>
 
     <h3 style="margin-top:56px">Good to know</h3>
     <ul class="limits">
       <li>Files must be saved as <code>.java</code> and use UTF-8.</li>
       <li>Maven and Gradle projects are not discovered. Add dependencies with <code>extra_classpath</code>.</li>
-      <li>There are no x86 or ARM64 builds in v1.0.2.</li>
+      <li>Install only the package matching your Notepad++ architecture; x64, x86 and ARM64 DLLs are not interchangeable.</li>
       <li>The main class comes from the filename and the package line.</li>
     </ul>
 
@@ -275,8 +276,8 @@ footer a:hover{color:var(--accent)}
       <summary>Build from source instead</summary>
       <p style="margin-top:12px">Install <a href="https://rustup.rs/">Rust</a> and Visual Studio Build Tools with Desktop development with C++, plus a Windows SDK. Then run this in PowerShell from the repository folder:</p>
       <pre>Set-ExecutionPolicy -Scope Process Bypass -Force
-.\scripts\build.ps1</pre>
-      <p>The plugin is written to <code>dist\JavaExecutor\JavaExecutor.dll</code>.</p>
+.\scripts\build.ps1 -Architecture all</pre>
+      <p>Outputs are staged in <code>dist\x64</code>, <code>dist\x86</code>, and <code>dist\arm64</code>. Use `x64`, `x86`, or `arm64` to build one target. Cross-target builds require matching MSVC build tools and Windows SDK components.</p>
     </details>
   </div>
 </section>
@@ -358,8 +359,8 @@ addEventListener('keydown', e => {
   if (!visible || e.repeat || e.altKey || e.metaKey) return;
   let c;
   if (e.shiftKey && !e.ctrlKey && e.key === 'F8') c = 'compile';
-  else if (e.shiftKey && !e.ctrlKey && e.key === 'F10') c = 'both';
-  else if (e.shiftKey && e.ctrlKey && e.code === 'KeyE') c = 'run';
+  else if (e.shiftKey && !e.ctrlKey && e.key === 'F10') c = 'run';
+  else if (e.shiftKey && e.ctrlKey && e.code === 'KeyE') c = 'both';
   else if (e.shiftKey && e.ctrlKey && e.code === 'KeyX') c = 'clear';
   if (!c) return;
   e.preventDefault(); command(c);

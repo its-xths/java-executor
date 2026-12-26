@@ -24,8 +24,8 @@
 | Command | Shortcut |
 | --- | --- |
 | Compile | `Shift + F8` |
-| Compile && Run | `Shift + F10` |
-| Run | `Ctrl + Shift + E` |
+| Run | `Shift + F10` |
+| Compile && Run | `Ctrl + Shift + E` |
 | Open Java Console | `Shift + F12` |
 | Open Settings | — |
 | Theme | — |
@@ -60,16 +60,16 @@ For older JDKs, change `template_style` to `traditional` in the settings file. T
 
 ## Requirements
 
-- 64-bit Windows.
-- 64-bit Notepad++ 8.4.3 or newer.
+- Windows x64, x86 (32-bit), or ARM64.
+- Notepad++ 8.4.3 or newer, matching the architecture of the downloaded plugin.
 - A JDK installation containing both `java.exe` and `javac.exe`.
 - For building from source: Rust stable, Visual Studio C++ Build Tools, and a Windows SDK.
 
-The release is x64 only. Separate x86 and ARM64 binaries are not included in v1.0.2.
+Each release package is architecture-specific. Download the package matching your Notepad++ installation: x64, x86 (32-bit), or ARM64. Do not install a DLL built for a different architecture.
 
 ## Install a release
 
-1. Download `JavaExecutor-v1.0.2-x64.zip` from the [Releases](https://github.com/its-xths/java-executor/releases) page.
+1. Open the [Releases](https://github.com/its-xths/java-executor/releases) page and download the ZIP matching your Notepad++ architecture (`x64`, `x86`, or `arm64`).
 2. Close Notepad++.
 3. Extract `JavaExecutor.dll` into `<Notepad++ directory>\plugins\JavaExecutor\`.
 4. Start Notepad++ and open **Plugins → Java Executor → Open Java Console**.
@@ -85,11 +85,16 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 .\scripts\build.ps1
 ```
 
-The resulting plugin is written to:
+Build a target or all three:
 
-```text
-dist\JavaExecutor\JavaExecutor.dll
+```powershell
+.\scripts\build.ps1 -Architecture x64
+.\scripts\build.ps1 -Architecture x86
+.\scripts\build.ps1 -Architecture arm64
+.\scripts\build.ps1 -Architecture all
 ```
+
+The DLLs are staged in `dist\x64`, `dist\x86`, and `dist\arm64`. Cross-target builds require matching MSVC build tools and Windows SDK components.
 
 To install it into a standard Notepad++ installation, close Notepad++ and run:
 

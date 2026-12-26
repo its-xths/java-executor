@@ -1,24 +1,25 @@
 # Java Executor — Notepad++ Plugin List submission
 
-Add Java Executor to the 64-bit Notepad++ Plugin List.
+Add Java Executor to the architecture-specific Notepad++ Plugin List.
 
 - Plugin: Java Executor
 - Author: its-xths
 - Source: https://github.com/its-xths/java-executor
-- Architecture: x64
-- Version: 1.0.2
+- Architecture: [x64 / x86 / ARM64]
+- Plugin List file: [src/pl.x64.json / src/pl.x86.json / src/pl.arm64.json]
+- Version: [release version]
 - Notepad++ compatibility: 8.4.3 and newer
 
-The entry was generated from the release package by `scripts/package.ps1`. Its `id` is the SHA-256 fingerprint of the exact downloadable ZIP, and the release ZIP contains `JavaExecutor.dll` at its root.
+The entry was generated from the matching release package by `scripts/package.ps1`. Its `id` is the SHA-256 fingerprint of the exact downloadable ZIP, and the release ZIP contains `JavaExecutor.dll` at its root.
 
 Validation performed before submission:
 
 - [ ] GitHub Release asset downloads successfully.
 - [ ] ZIP contains `JavaExecutor.dll` at its root.
-- [ ] DLL file version is `1.0.2.0`.
+- [ ] DLL file version matches the Plugin List version.
 - [ ] Plugin List `id` matches the SHA-256 of the release ZIP.
 - [ ] `folder-name` and DLL basename both equal `JavaExecutor`.
-- [ ] Plugin loads in the matching x64 Notepad++ build.
+- [ ] Plugin loads in the matching architecture of Notepad++.
 - [ ] Plugin Admin listing, install, remove, and update are tested using the debug procedure in the Notepad++ manual.
 
-Only `src/pl.x64.json` is changed by this PR. No x86 or ARM64 package is included in this release.
+Only modify the architecture list(s) for binaries that have passed these checks.

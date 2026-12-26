@@ -1,6 +1,6 @@
 # Java Executor architecture
 
-Java Executor is a native x64 Notepad++ plugin. The plugin is written in Rust and exposes the Notepad++ plugin entry points from a Windows DLL. It uses Win32 controls for the dockable console and starts the JDK tools as child processes.
+Java Executor is a native Windows Notepad++ plugin. The source is built separately for x64, x86, and ARM64; each binary must match the architecture of the Notepad++ process loading it. The plugin is written in Rust and exposes the Notepad++ plugin entry points from a Windows DLL. It uses Win32 controls for the dockable console and starts the JDK tools as child processes.
 
 ## Main components
 
@@ -24,6 +24,16 @@ The plugin resolves `java.exe` and `javac.exe` from the configured JDK, `JAVA_HO
 
 A worker thread performs compilation and process management so the Notepad++ UI thread remains available. Standard output and standard error are read independently and posted back to the console. Runtime stdin is kept in a shared writer while the Java process is alive. Stop requests terminate the active child process.
 
+## Architecture targets
+
+| Notepad++ architecture | Rust target | Plugin List file |
+| --- | --- | --- |
+| x64 | `x86_64-pc-windows-msvc` | `src/pl.x64.json` |
+| x86 (32-bit) | `i686-pc-windows-msvc` | `src/pl.x86.json` |
+| ARM64 | `aarch64-pc-windows-msvc` | `src/pl.arm64.json` |
+
+The build and packaging scripts keep each architecture in a separate output directory and generate a separate ZIP, SHA-256 checksum, and Plugin List JSON entry. A target being buildable is not a substitute for testing it in the matching Notepad++ build.
+
 ## Source layout
 
 | Path | Purpose |
@@ -45,8 +55,8 @@ The registered Plugin Commands are Compile, Compile && Run, Run, Open Java Conso
 | Command | Default shortcut |
 | --- | --- |
 | Compile | Shift+F8 |
-| Compile && Run | Shift+F10 |
-| Run | Ctrl+Shift+E |
+| Run | Shift+F10 |
+| Compile && Run | Ctrl+Shift+E |
 | Open Java Console | Shift+F12 |
 | Clear Console | Ctrl+Shift+X |
 
@@ -54,4 +64,4 @@ Users can remap plugin commands under Settings → Shortcut Mapper → Plugin Co
 
 ## Current scope
 
-The release targets 64-bit Windows and 64-bit Notepad++ only. It runs individual Java source files and supports manually configured dependencies through the extra classpath setting. Automatic Maven and Gradle project model discovery is outside the current scope.
+Each release package targets one Windows/Notepad++ architecture (x64, x86, or ARM64). It runs individual Java source files and supports manually configured dependencies through the extra classpath setting. Automatic Maven and Gradle project model discovery is outside the current scope.
