@@ -10,17 +10,20 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - architecture: x64
             target: x86_64-pc-windows-msvc
+            runner: windows-latest
           - architecture: x86
             target: i686-pc-windows-msvc
+            runner: windows-latest
           - architecture: arm64
             target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -28,7 +31,7 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Build and test
         shell: pwsh
-        run: .\\scripts\\build.ps1 -Architecture ${{ matrix.architecture }}
+        run: .\scripts\build.ps1 -Architecture ${{ matrix.architecture }}
       - name: Package release
         shell: pwsh
         run: |
@@ -36,7 +39,7 @@ jobs:
           $manifest = Get-Content Cargo.toml -Raw
           if ($manifest -notmatch '(?m)^version = "([^"]+)"') { throw 'Could not read the Cargo package version.' }
           if ($Matches[1] -ne $version) { throw "Tag version $version does not match Cargo.toml version $($Matches[1])." }
-          .\\scripts\\package.ps1 -RepositoryUrl "https://github.com/its-xths/java-executor" -Version $version -Architecture ${{ matrix.architecture }}
+          .\scripts\package.ps1 -RepositoryUrl "https://github.com/its-xths/java-executor" -Version $version -Architecture ${{ matrix.architecture }}
       - name: Upload release files
         uses: actions/upload-artifact@v4
         with:

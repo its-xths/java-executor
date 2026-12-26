@@ -10,7 +10,7 @@ Add Java Executor to the architecture-specific Notepad++ Plugin List.
 - Version: [release version]
 - Notepad++ compatibility: 8.4.3 and newer
 
-The entry was generated from the matching release package by `scripts/package.ps1`. Its `id` is the SHA-256 fingerprint of the exact downloadable ZIP, and the release ZIP contains `JavaExecutor.dll` at its root.
+The entry was generated from the matching release package by `scripts/package.ps1`. ARM64 was built by the native `windows-11-arm` GitHub Actions runner; x64/x86 were built by the Windows x64 runner. Its `id` is the SHA-256 fingerprint of the exact downloadable ZIP, and the release ZIP contains `JavaExecutor.dll` at its root.
 
 Validation performed before submission:
 

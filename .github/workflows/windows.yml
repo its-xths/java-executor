@@ -8,17 +8,20 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - architecture: x64
             target: x86_64-pc-windows-msvc
+            runner: windows-latest
           - architecture: x86
             target: i686-pc-windows-msvc
+            runner: windows-latest
           - architecture: arm64
             target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -26,7 +29,7 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Build and test
         shell: pwsh
-        run: .\\scripts\\build.ps1 -Architecture ${{ matrix.architecture }}
+        run: .\scripts\build.ps1 -Architecture ${{ matrix.architecture }}
       - name: Upload plugin DLL
         uses: actions/upload-artifact@v4
         with:
