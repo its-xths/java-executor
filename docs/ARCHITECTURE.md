@@ -32,7 +32,7 @@ A worker thread performs compilation and process management so the Notepad++ UI 
 | x86 (32-bit) | `i686-pc-windows-msvc` | `src/pl.x86.json` |
 | ARM64 | `aarch64-pc-windows-msvc` | `src/pl.arm64.json` |
 
-The build and packaging scripts keep each architecture in a separate output directory and generate a separate ZIP, SHA-256 checksum, and Plugin List JSON entry. A target being buildable is not a substitute for testing it in the matching Notepad++ build.
+The build and packaging scripts keep each architecture in a separate output directory and generate a separate ZIP, SHA-256 checksum, and Plugin List JSON entry. Local development uses `-Architecture local` for x64 and x86. ARM64 is built by GitHub Actions on a native `windows-11-arm` runner, avoiding the need to install the ARM64 MSVC toolchain on a developer PC. The Windows CI workflow runs on pushes, pull requests, and manual dispatch; the release workflow builds all three architectures when a `v*` tag is pushed. A successful build is not a substitute for testing in the matching Notepad++ build.
 
 ## Source layout
 
@@ -43,8 +43,8 @@ The build and packaging scripts keep each architecture in a separate output dire
 | `scripts/build.ps1` | Rust test and release build |
 | `scripts/install.ps1` | Local Notepad++ plugin installation |
 | `scripts/package.ps1` | Release ZIP, SHA-256, and Plugin List metadata generation |
-| `.github/workflows/windows.yml` | Windows CI build and test |
-| `.github/workflows/release.yml` | Tagged GitHub release workflow |
+| `.github/workflows/windows.yml` | x64/x86 Windows CI and native ARM64 CI build |
+| `.github/workflows/release.yml` | Tagged multi-architecture GitHub release workflow |
 | `plugin-list/` | Notepad++ Plugin List submission notes and PR template |
 | `examples/` | Java smoke-test source |
 

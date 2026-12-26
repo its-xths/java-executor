@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('x64', 'x86', 'arm64', 'all')]
+    [ValidateSet('x64', 'x86', 'arm64', 'local', 'all')]
     [string]$Architecture = 'x64'
 )
 
@@ -18,7 +18,11 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue) -or
     throw 'Rust/Cargo was not found. Install Rust from https://rustup.rs/ and reopen PowerShell.'
 }
 
-$Architectures = if ($Architecture -eq 'all') { @('x64', 'x86', 'arm64') } else { @($Architecture) }
+$Architectures = switch ($Architecture) {
+    'local' { @('x64', 'x86'); break }
+    'all' { @('x64', 'x86', 'arm64'); break }
+    default { @($Architecture) }
+}
 
 foreach ($Arch in $Architectures) {
     $Target = $Targets[$Arch]

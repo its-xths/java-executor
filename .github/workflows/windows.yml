@@ -2,33 +2,54 @@ name: Windows architecture builds
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "feature/**"
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: windows-latest
+    name: Build ${{ matrix.architecture }}
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - architecture: x64
             target: x86_64-pc-windows-msvc
+            runner: windows-latest
           - architecture: x86
             target: i686-pc-windows-msvc
+            runner: windows-latest
           - architecture: arm64
             target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Build and test
+
+      - name: Build
         shell: pwsh
-        run: .\\scripts\\build.ps1 -Architecture ${{ matrix.architecture }}
+        run: .\scripts\build.ps1 -Architecture ${{ matrix.architecture }}
+
+      - name: Run x64 host tests
+        if: matrix.architecture == 'x64'
+        shell: pwsh
+        run: cargo test --locked --target x86_64-pc-windows-msvc
+
       - name: Upload plugin DLL
         uses: actions/upload-artifact@v4
         with:
           name: JavaExecutor-windows-${{ matrix.architecture }}
           path: dist/${{ matrix.architecture }}/JavaExecutor.dll
+          if-no-files-found: error

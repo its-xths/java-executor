@@ -63,9 +63,9 @@ For older JDKs, change `template_style` to `traditional` in the settings file. T
 - Windows x64, x86 (32-bit), or ARM64.
 - Notepad++ 8.4.3 or newer, matching the architecture of the downloaded plugin.
 - A JDK installation containing both `java.exe` and `javac.exe`.
-- For building from source: Rust stable, Visual Studio C++ Build Tools, and a Windows SDK.
+- For local x64/x86 builds: Rust stable, the matching MSVC C++ tools, and a Windows SDK. ARM64 is built by the project GitHub Actions workflow on a native Windows ARM64 runner.
 
-Each release package is architecture-specific. Download the package matching your Notepad++ installation: x64, x86 (32-bit), or ARM64. Do not install a DLL built for a different architecture.
+Each release package is architecture-specific. Download only an architecture package published on the Releases page and matching your Notepad++ installation: x64, x86 (32-bit), or ARM64. Never install a DLL built for a different architecture. ARM64 is a CI build target; publish its package only after the ARM64 workflow and matching Notepad++ testing succeed.
 
 ## Install a release
 
@@ -78,23 +78,24 @@ The release ZIP contains `JavaExecutor.dll` at its root because this is the pack
 
 ## Build from source
 
-Install Rust with [rustup](https://rustup.rs/) and Visual Studio Build Tools with the **Desktop development with C++** workload. Open PowerShell in the repository directory and run:
+Install Rust with [rustup](https://rustup.rs/). For local x64/x86 builds, install the corresponding MSVC C++ tools and a Windows SDK. You do not need to install the ARM64 toolchain locally: GitHub Actions builds that target on a native Windows ARM64 runner. Open PowerShell in the repository directory and run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass -Force
-.\scripts\build.ps1
+.\scripts\build.ps1 -Architecture local
 ```
 
-Build a target or all three:
+Build both architectures supported by your local toolchain:
 
 ```powershell
+.\scripts\build.ps1 -Architecture local
+
+# Or build one local target
 .\scripts\build.ps1 -Architecture x64
 .\scripts\build.ps1 -Architecture x86
-.\scripts\build.ps1 -Architecture arm64
-.\scripts\build.ps1 -Architecture all
 ```
 
-The DLLs are staged in `dist\x64`, `dist\x86`, and `dist\arm64`. Cross-target builds require matching MSVC build tools and Windows SDK components.
+The local DLLs are staged in `dist\x64` and `dist\x86`. The `local` option builds these two targets and runs the Rust tests on x64. ARM64 is built separately by `.github/workflows/windows.yml` and `.github/workflows/release.yml` on GitHub-hosted `windows-11-arm` runners; its CI artifact is not a substitute for testing it in ARM64 Notepad++. Use `-Architecture all` only on a machine with all three MSVC target toolchains installed.
 
 To install it into a standard Notepad++ installation, close Notepad++ and run:
 

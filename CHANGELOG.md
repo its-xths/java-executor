@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Set the default Run shortcut to Shift+F10 and Compile && Run to Ctrl+Shift+E.
+- Add a local build option for x64 and x86; build ARM64 on a native GitHub-hosted Windows ARM64 runner.
+- Update build, release, contribution, architecture, and website instructions to match the multi-architecture workflow.
+
 
 ## 1.0.2
 
@@ -17,7 +23,6 @@
 - Prevents the Enter key from triggering the Windows default-button alert sound.
 - Resizes the input composer with console text zoom using Ctrl+mouse wheel.
 - Added a Source button linking to the author's GitHub profile.
-- Changed the Run shortcut to Ctrl+Shift+E.
 - Added Clear Console with Ctrl+Shift+X.
 - Fixed the newline-normalization replacement expression in the console output path.
 

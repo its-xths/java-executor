@@ -173,7 +173,7 @@ footer a:hover{color:var(--accent)}
       <div class="actions">
         <a class="btn" href="https://github.com/its-xths/java-executor/releases">Download for your architecture</a>
         <a href="https://github.com/its-xths/java-executor">View source code</a>
-        <span class="fine">Windows x64, x86 and ARM64 · MIT license</span>
+        <span class="fine">Windows build targets: x64, x86 and ARM64 · MIT license</span>
       </div>
     </div>
     <figure class="logo-wrap" style="margin:0">
@@ -250,10 +250,10 @@ footer a:hover{color:var(--accent)}
 <section id="install" class="band">
   <div class="wrap">
     <h2>Install it in four steps</h2>
-    <p>You need Notepad++ 8.4.3 or newer and a JDK with both <code>java.exe</code> and <code>javac.exe</code>. Download the package matching your Notepad++ architecture.</p>
+    <p>You need Notepad++ 8.4.3 or newer and a JDK with both <code>java.exe</code> and <code>javac.exe</code>. Download a published package matching your Notepad++ architecture. ARM64 is built by GitHub Actions on a native Windows ARM64 runner; its package should appear on Releases only after the build and runtime validation pass.</p>
     <ul class="limits"><li><strong>x64:</strong> 64-bit Intel/AMD Windows Notepad++.</li><li><strong>x86:</strong> 32-bit Windows Notepad++.</li><li><strong>ARM64:</strong> ARM64 Windows Notepad++.</li></ul>
     <ol class="steps">
-      <li><div>Open the <a href="https://github.com/its-xths/java-executor/releases">GitHub Releases</a> page and download the ZIP matching your Notepad++ architecture (<code>x64</code>, <code>x86</code>, or <code>arm64</code>).</div></li>
+      <li><div>Open the <a href="https://github.com/its-xths/java-executor/releases">GitHub Releases</a> page and download an available ZIP matching your Notepad++ architecture (<code>x64</code>, <code>x86</code>, or <code>arm64</code>).</div></li>
       <li><div>Close Notepad++.</div></li>
       <li><div>Extract <code>JavaExecutor.dll</code> into the plugin folder.
         <div class="pathbox">
@@ -268,16 +268,16 @@ footer a:hover{color:var(--accent)}
     <ul class="limits">
       <li>Files must be saved as <code>.java</code> and use UTF-8.</li>
       <li>Maven and Gradle projects are not discovered. Add dependencies with <code>extra_classpath</code>.</li>
-      <li>Install only the package matching your Notepad++ architecture; x64, x86 and ARM64 DLLs are not interchangeable.</li>
+      <li>Install only a published package matching your Notepad++ architecture; x64, x86 and ARM64 DLLs are not interchangeable.</li>
       <li>The main class comes from the filename and the package line.</li>
     </ul>
 
     <details>
       <summary>Build from source instead</summary>
-      <p style="margin-top:12px">Install <a href="https://rustup.rs/">Rust</a> and Visual Studio Build Tools with Desktop development with C++, plus a Windows SDK. Then run this in PowerShell from the repository folder:</p>
+      <p style="margin-top:12px">Install <a href="https://rustup.rs/">Rust</a>, the x64/x86 MSVC C++ tools, and a Windows SDK. Then run this in PowerShell from the repository folder:</p>
       <pre>Set-ExecutionPolicy -Scope Process Bypass -Force
-.\scripts\build.ps1 -Architecture all</pre>
-      <p>Outputs are staged in <code>dist\x64</code>, <code>dist\x86</code>, and <code>dist\arm64</code>. Use `x64`, `x86`, or `arm64` to build one target. Cross-target builds require matching MSVC build tools and Windows SDK components.</p>
+.\scripts\build.ps1 -Architecture local</pre>
+      <p>This builds x64 and x86 into <code>dist\x64</code> and <code>dist\x86</code>. ARM64 is built by the GitHub Actions workflows on a native <code>windows-11-arm</code> runner, so you do not need the large ARM64 Visual Studio workload on your PC. The CI build artifact must still be tested in ARM64 Notepad++ before its package is published.</p>
     </details>
   </div>
 </section>

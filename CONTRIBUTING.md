@@ -6,18 +6,20 @@ Thanks for helping improve Java Executor.
 
 - Windows and Git
 - Rust stable via [rustup](https://rustup.rs/)
-- Visual Studio C++ Build Tools and Windows SDK components for the target architecture
+- MSVC C++ tools and a Windows SDK for the architecture you build locally
 - A JDK with `java` and `javac` for end-to-end plugin testing
 
-## Build and test
+## Build and test locally
+
+Build x64 and x86 with the local toolchain:
 
 ```powershell
-.\scriptsuild.ps1 -Architecture x64
-.\scriptsuild.ps1 -Architecture x86
-.\scriptsuild.ps1 -Architecture arm64
+.\scripts\build.ps1 -Architecture local
 ```
 
-Use `-Architecture all` to build all targets. The script runs the Rust test suite on x64. Test each generated DLL in a matching Notepad++ architecture before claiming support.
+You can build one target with `-Architecture x64` or `-Architecture x86`. The local script runs Rust tests on x64. ARM64 is built in GitHub Actions on a native `windows-11-arm` runner; no local ARM64 Visual Studio workload is required. The `windows.yml` workflow builds all three targets for pushes to `main`, pull requests, and manual runs.
+
+Test each available DLL in a matching Notepad++ architecture before claiming runtime support. A successful cross-build alone does not prove that the plugin loads or behaves correctly.
 
 ## Changes
 
@@ -34,4 +36,4 @@ refactor: simplify build scripts
 
 For bugs, include reproduction steps, expected and actual results, Windows and Notepad++ versions, architecture, and relevant logs or screenshots. For security issues, do not open a public issue; use GitHub's private vulnerability reporting.
 
-Before opening a pull request, run the build and tests, test the affected feature in Notepad++, update relevant documentation, and include screenshots for UI changes. Explain what changed and how you tested it.
+Before opening a pull request, run the local build and tests, test the affected feature in Notepad++, update relevant documentation, and include screenshots for UI changes. Explain what changed and how you tested it. The CI workflow must pass for x64, x86, and ARM64.
