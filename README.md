@@ -1,6 +1,6 @@
 # Java Executor for Notepad++
 
-> ```A lightweight native Notepad++ plugin for compiling and running Java files without leaving the editor.```
+> A lightweight native Notepad++ plugin for compiling and running Java files without leaving the editor.
 
 <img width="1907" height="1068" alt="image" src="https://github.com/user-attachments/assets/4d034023-6f87-471a-888e-241ded73ec16" />
 
@@ -65,11 +65,11 @@ For older JDKs, change `template_style` to `traditional` in the settings file. T
 - A JDK installation containing both `java.exe` and `javac.exe`.
 - For local x64/x86 builds: Rust stable, the matching MSVC C++ tools, and a Windows SDK. ARM64 is built by the project GitHub Actions workflow on a native Windows ARM64 runner.
 
-Each release package is architecture-specific. Download only an architecture package published on the Releases page and matching your Notepad++ installation: x64, x86 (32-bit), or ARM64. Never install a DLL built for a different architecture. ARM64 is a CI build target; publish its package only after the ARM64 workflow and matching Notepad++ testing succeed.
+Each release package is architecture-specific. Download only a package that is actually listed on the [Releases page](https://github.com/its-xths/java-executor/releases) and matches your Notepad++ installation. Never install a DLL built for a different architecture. ARM64 is built in CI, but its release package and Plugin List entry are published only after the matching Notepad++ runtime test has passed.
 
 ## Install a release
 
-1. Open the [Releases](https://github.com/its-xths/java-executor/releases) page and download the ZIP matching your Notepad++ architecture (`x64`, `x86`, or `arm64`).
+1. Open the [Releases](https://github.com/its-xths/java-executor/releases) page and download the ZIP for your Notepad++ architecture. Only use an architecture package that is listed there.
 2. Close Notepad++.
 3. Extract `JavaExecutor.dll` into `<Notepad++ directory>\plugins\JavaExecutor\`.
 4. Start Notepad++ and open **Plugins → Java Executor → Open Java Console**.
@@ -85,17 +85,9 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 .\scripts\build.ps1 -Architecture local
 ```
 
-Build both architectures supported by your local toolchain:
+Build both architectures supported by your local toolchain with `-Architecture local`, or build one target with `-Architecture x64` or `-Architecture x86`.
 
-```powershell
-.\scripts\build.ps1 -Architecture local
-
-# Or build one local target
-.\scripts\build.ps1 -Architecture x64
-.\scripts\build.ps1 -Architecture x86
-```
-
-The local DLLs are staged in `dist\x64` and `dist\x86`. The `local` option builds these two targets and runs the Rust tests on x64. ARM64 is built separately by `.github/workflows/windows.yml` and `.github/workflows/release.yml` on GitHub-hosted `windows-11-arm` runners; its CI artifact is not a substitute for testing it in ARM64 Notepad++. Use `-Architecture all` only on a machine with all three MSVC target toolchains installed.
+The local DLLs are staged in `dist\x64` and `dist\x86`. The `local` option builds both targets and runs the Rust tests on x64. ARM64 is built separately by `.github/workflows/windows.yml` and `.github/workflows/release.yml` on GitHub-hosted `windows-11-arm` runners. Its CI artifact still needs to be tested in ARM64 Notepad++ before it is published as a release asset. Use `-Architecture all` only on a machine with all three MSVC target toolchains installed.
 
 To install it into a standard Notepad++ installation, close Notepad++ and run:
 
@@ -193,7 +185,7 @@ Open an issue on [GitHub Issues](https://github.com/its-xths/java-executor/issue
 - Your Notepad++ and Windows versions.
 - Relevant error messages or screenshots.
 
-For security vulnerabilities, use the private reporting method in `SECURITY.md` instead of opening a public issue.
+For a security issue, avoid posting exploit details in a public issue. Contact the maintainer privately through the repository if private vulnerability reporting is unavailable.
 
 ## Commit messages
 
