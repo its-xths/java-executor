@@ -31,7 +31,7 @@ foreach ($Arch in $Architectures) {
     rustup target add $Target
     if ($LASTEXITCODE -ne 0) { throw "Could not install Rust target $Target." }
 
-    cargo build --release --target $Target
+    cargo build --release --locked --target $Target
     if ($LASTEXITCODE -ne 0) { throw "The $Arch release build failed." }
 
     $BuiltDll = Join-Path $ProjectRoot "target\$Target\release\JavaExecutor.dll"
@@ -47,6 +47,6 @@ foreach ($Arch in $Architectures) {
 
 if ($Architectures -contains 'x64') {
     Write-Host "`nRunning host x64 tests..." -ForegroundColor Cyan
-    cargo test --target $Targets.x64
+    cargo test --locked --target $Targets.x64
     if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed.' }
 }

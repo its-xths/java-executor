@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Java Executor, a Java plugin for Notepad++</title>
-<meta name="description" content="Compile and run Java from Notepad++. A native Windows plugin with x64, x86 and ARM64 builds, a docked console and standard input.">
+<meta name="description" content="Compile and run Java from Notepad++. A native Windows plugin with x64, x86 and ARM64 build targets, a docked console and interactive standard input.">
 <meta property="og:title" content="Java Executor for Notepad++">
 <meta property="og:description" content="Compile and run Java from Notepad++, with a docked console and standard input.">
 <meta property="og:url" content="https://its-xths.github.io/java-executor/">
@@ -14,19 +14,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cascadia+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-/* Neutral grey scale, taken from the plugin's own dark console (lib.rs):
-   background #1e1e1e, control #252526. One accent: the green of the Notepad++ logo,
-   matching the plugin's success green. Everything else stays grey. */
+
 :root{
-  --bg:#1e1e1e;        /* page */
-  --surface:#252526;   /* raised panels */
-  --raised:#2d2d30;    /* hover, keys */
-  --edge:#434346;      /* rules */
+  --bg:#1e1e1e;
+  --surface:#252526;
+  --raised:#2d2d30;
+  --edge:#434346;
   --edge-strong:#6b6b70;
-  --text:#dcdcdc;      /* body */
-  --bright:#f2f2f2;    /* headings */
-  --muted:#9ca3af;     /* secondary */
-  --accent:#6ee493;    /* logo green, from plugin success colour */
+  --text:#dcdcdc;
+  --bright:#f2f2f2;
+  --muted:#9ca3af;
+  --accent:#6ee493;
   --err:#ff7373; --warn:#f5be5f;
   --serif:"Newsreader",Georgia,serif;
   --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
@@ -57,11 +55,11 @@ section{padding:80px clamp(20px,6vw,80px);border-bottom:1px solid var(--edge)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:32px}
 .fine{font-size:16px;color:var(--muted)}
 
-/* Header: showcase.png as the background, with a flat dark scrim for legibility */
+
 .hero{
   background:
     linear-gradient(rgba(30,30,30,.77),rgba(30,30,30,.91)),
-    url("https://github.com/its-xths/java-executor/blob/main/site/img/showcase.png?raw=true") center top / cover no-repeat,
+    url("https://raw.githubusercontent.com/its-xths/java-executor/main/site/img/showcase.png") center top / cover no-repeat,
     var(--bg);
   padding-top:72px;padding-bottom:96px;
 }
@@ -71,7 +69,7 @@ section{padding:80px clamp(20px,6vw,80px);border-bottom:1px solid var(--edge)}
 .logo-wrap{position:relative}
 .logo-caption{font-size:14px;color:var(--muted);margin-top:10px;font-family:var(--mono);text-align:center}
 
-/* keys demo */
+
 .demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;margin-top:32px}
 .seg{display:flex;flex-wrap:wrap;margin-bottom:24px}
 .seg button{font:14px var(--mono);padding:8px 12px;background:var(--surface);border:1px solid var(--edge-strong);margin:0 -1px -1px 0;cursor:pointer;color:var(--text)}
@@ -93,7 +91,7 @@ textarea{resize:none}
 .small:hover:not(:disabled){background:var(--raised)}
 .small:disabled,textarea:disabled{opacity:.45;cursor:default}
 
-/* settings */
+
 .build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:32px}
 .field{display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 16px;align-items:center;margin-bottom:8px}
 .field label{font:14px var(--mono);color:var(--bright)}
@@ -103,13 +101,13 @@ textarea{resize:none}
 pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
 .codebox{background:var(--bg);border:1px solid var(--edge);border-left:3px solid var(--accent)}
 
-/* templates */
+
 .split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:48px;align-items:start}
 .split .codebox{border-left:1px solid var(--edge);counter-reset:n}
 .split pre span{display:block;counter-increment:n;min-height:1.7em;white-space:pre-wrap}
 .split pre span::before{content:counter(n);display:inline-block;width:2.5ch;margin-right:2ch;text-align:right;color:#6b6b70;user-select:none}
 
-/* install */
+
 ol.steps{margin:32px 0;padding:0;list-style:none;counter-reset:s;border-top:1px solid var(--edge-strong)}
 ol.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);padding:18px 0;border-bottom:1px solid var(--edge)}
 ol.steps li::before{content:counter(s);font-size:32px;line-height:1;color:var(--accent)}
@@ -144,7 +142,7 @@ footer a:hover{color:var(--accent)}
   .limits{columns:1}
 }
 
-/* Shift the hero logo to the right-hand console area on wide screens */
+
 @media (min-width: 1200px) {
   .hero {
     position: relative;
@@ -250,10 +248,10 @@ footer a:hover{color:var(--accent)}
 <section id="install" class="band">
   <div class="wrap">
     <h2>Install it in four steps</h2>
-    <p>You need Notepad++ 8.4.3 or newer and a JDK with both <code>java.exe</code> and <code>javac.exe</code>. Download a published package matching your Notepad++ architecture. ARM64 is built by GitHub Actions on a native Windows ARM64 runner; its package should appear on Releases only after the build and runtime validation pass.</p>
+    <p>You need Notepad++ 8.4.3 or newer and a JDK with both <code>java.exe</code> and <code>javac.exe</code>. Download only a release package that is listed for your Notepad++ architecture. ARM64 is built by GitHub Actions on a native Windows ARM64 runner and is published only after the matching Notepad++ runtime test passes.</p>
     <ul class="limits"><li><strong>x64:</strong> 64-bit Intel/AMD Windows Notepad++.</li><li><strong>x86:</strong> 32-bit Windows Notepad++.</li><li><strong>ARM64:</strong> ARM64 Windows Notepad++.</li></ul>
     <ol class="steps">
-      <li><div>Open the <a href="https://github.com/its-xths/java-executor/releases">GitHub Releases</a> page and download an available ZIP matching your Notepad++ architecture (<code>x64</code>, <code>x86</code>, or <code>arm64</code>).</div></li>
+      <li><div>Open the <a href="https://github.com/its-xths/java-executor/releases">GitHub Releases</a> page and download the ZIP for your Notepad++ architecture. Only use an architecture package that is listed there.</div></li>
       <li><div>Close Notepad++.</div></li>
       <li><div>Extract <code>JavaExecutor.dll</code> into the plugin folder.
         <div class="pathbox">
@@ -277,7 +275,7 @@ footer a:hover{color:var(--accent)}
       <p style="margin-top:12px">Install <a href="https://rustup.rs/">Rust</a>, the x64/x86 MSVC C++ tools, and a Windows SDK. Then run this in PowerShell from the repository folder:</p>
       <pre>Set-ExecutionPolicy -Scope Process Bypass -Force
 .\scripts\build.ps1 -Architecture local</pre>
-      <p>This builds x64 and x86 into <code>dist\x64</code> and <code>dist\x86</code>. ARM64 is built by the GitHub Actions workflows on a native <code>windows-11-arm</code> runner, so you do not need the large ARM64 Visual Studio workload on your PC. The CI build artifact must still be tested in ARM64 Notepad++ before its package is published.</p>
+      <p>This builds x64 and x86 into <code>dist\x64</code> and <code>dist\x86</code>. ARM64 is built and tested by the GitHub Actions workflow on a native <code>windows-11-arm</code> runner, so you do not need the large ARM64 Visual Studio workload on your PC. The ARM64 package is included in a release only after the plugin has also passed a matching ARM64 Notepad++ runtime test.</p>
     </details>
   </div>
 </section>
@@ -291,16 +289,10 @@ footer a:hover{color:var(--accent)}
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-
-// line numbers
 const gutter = $('.gutter');
 const number = () => { const n = Math.ceil($('.page').offsetHeight / 28); gutter.textContent = Array.from({length:n}, (_,i) => i+1).join('\n'); };
 new ResizeObserver(number).observe($('main'));
-
-// logo fallback
 $('#logo').addEventListener('error', e => e.target.style.display = 'none');
-
-// simulated console
 let state = 'ok', built = null, running = false, busy = false, timers = [];
 const log = $('#log'), input = $('#stdin');
 function say(text, cls) { const d = document.createElement('div'); d.textContent = text; if (cls) d.className = cls; log.append(d); log.scrollTop = log.scrollHeight; }
@@ -311,16 +303,19 @@ function stdin(on) {
   input.placeholder = on ? 'Enter sends, Shift+Enter adds a line' : 'No program is waiting for input';
   if (on) input.focus({preventScroll:true});
 }
-function finish(ok) { say(ok ? '\n[done] Finished in … ms.' : '\n[failed] Task ended after … ms.', ok ? 'ok' : 'e'); stdin(false); busy = false; status('Ready'); }
+function finish(ok) { say(ok ? '\n[done] Demo finished.' : '\n[failed] Demo stopped.', ok ? 'ok' : 'e'); stdin(false); busy = false; status('Ready'); }
 function compile(then) {
+  const resultState = state;
   status('Compiling…'); say('[compile] C:\\Java\\jdk-25\\bin\\javac.exe', 'm');
   later(600, () => {
-    if (state === 'err') {
+    if (resultState === 'err') {
       say("[stderr] Hello.java:3: error: ';' expected\n        System.out.println(\"Hi\")\n                               ^\n1 error", 'e');
       say('[compile error] javac exited with code Some(1).', 'e'); return finish(false);
     }
-    if (state === 'warn') say('[stderr] Hello.java:3: warning: [divzero] divide by zero\n        int x = 1 / 0;\n                  ^\n1 warning', 'w');
-    say('[success] Compilation completed in … ms.', 'ok'); built = state; then ? then() : finish(true);
+    if (resultState === 'warn') say('[stderr] Hello.java:3: warning: [deprecation] legacyMethod() has been deprecated\n        legacyMethod();\n        ^\n1 warning', 'w');
+    say('[success] Compilation completed (simulated).', 'ok');
+    built = resultState;
+    then ? then() : finish(true);
   });
 }
 function run() {
@@ -329,7 +324,6 @@ function run() {
   stdin(true); status('Running · stdin ready');
   later(500, () => {
     if (built === 'in') return say('[stdout] What is your name?', 'ok');
-    if (built === 'warn') { say('[stderr] Exception in thread "main" java.lang.ArithmeticException: / by zero', 'e'); say('[error] Java finished with exit code Some(1).', 'e'); return finish(false); }
     say('[stdout] Java Executor is ready.', 'ok'); say('[exit] Java finished with code 0.', 'ok'); finish(true);
   });
 }
@@ -351,8 +345,6 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) {
 $('#stop').onclick = () => { timers.forEach(clearTimeout); timers = []; say('[stop] Termination requested.'); say('[error] Java finished with exit code Some(1).', 'e'); finish(false); };
 $$('[data-cmd]').forEach(b => b.onclick = () => command(b.dataset.cmd));
 $$('[data-case]').forEach(b => b.onclick = () => { state = b.dataset.case; $$('[data-case]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-
-// real shortcuts, only while the demo is on screen
 let visible = false;
 new IntersectionObserver(([e]) => visible = e.isIntersecting, {threshold:.25}).observe($('.demo'));
 addEventListener('keydown', e => {
@@ -366,8 +358,6 @@ addEventListener('keydown', e => {
   e.preventDefault(); command(c);
   const b = $(`[data-cmd="${c}"]`); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 250);
 });
-
-// settings builder
 const fields = [
   ['jdk_home','','Blank uses JAVA_HOME or PATH'],
   ['extra_classpath','','JARs or class folders, separated by ;'],
@@ -403,8 +393,6 @@ function update() {
 }
 $('#form').addEventListener('input', e => { update(); if (e.target.id === 'f-template_style') template(e.target.value); });
 update();
-
-// templates, as inserted by the plugin (traditional uses your filename as the class name)
 const tpls = {
   compact:`import java.util.*;
 import java.io.*;
@@ -446,8 +434,6 @@ $('#copy').onclick = async e => {
   catch { e.target.textContent = 'Select the code and copy it'; }
   setTimeout(() => e.target.textContent = 'Copy code', 1800);
 };
-
-// install path
 const dest = () => $('#dest').textContent = ($('#npp').value.trim().replace(/\\+$/,'') || '<Notepad++ directory>') + '\\plugins\\JavaExecutor\\JavaExecutor.dll';
 $('#npp').addEventListener('input', dest); dest();
 </script>

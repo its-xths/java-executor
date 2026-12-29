@@ -6,43 +6,24 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     name: Build and package ${{ matrix.architecture }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - architecture: x64
             target: x86_64-pc-windows-msvc
-            runner: windows-latest
           - architecture: x86
             target: i686-pc-windows-msvc
-            runner: windows-latest
-          - architecture: arm64
-            target: aarch64-pc-windows-msvc
-            runner: windows-11-arm
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - name: Build
-        shell: pwsh
-        run: .\scripts\build.ps1 -Architecture ${{ matrix.architecture }}
-
-      - name: Run x64 host tests
-        if: matrix.architecture == 'x64'
-        shell: pwsh
-        run: cargo test --locked --target x86_64-pc-windows-msvc
 
       - name: Verify tag version
         shell: pwsh
@@ -56,6 +37,20 @@ jobs:
               throw "Tag version $version does not match Cargo.toml version $($Matches[1])."
           }
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build and test
+        shell: pwsh
+        run: .\scripts\build.ps1 -Architecture ${{ matrix.architecture }}
+
+      - name: Test x86 target
+        if: matrix.architecture == 'x86'
+        shell: pwsh
+        run: cargo test --locked --target ${{ matrix.target }}
+
       - name: Package release
         shell: pwsh
         run: |
@@ -66,7 +61,7 @@ jobs:
             -Architecture "${{ matrix.architecture }}"
 
       - name: Upload release files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: JavaExecutor-release-${{ matrix.architecture }}
           path: |
@@ -75,20 +70,114 @@ jobs:
             dist/nppPluginList-entry-${{ matrix.architecture }}.json
           if-no-files-found: error
 
+  arm64:
+    name: Build and package ARM64 validation files
+    runs-on: windows-11-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Verify tag version
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $manifest = Get-Content Cargo.toml -Raw
+          if ($manifest -notmatch '(?m)^version\s*=\s*"([^"]+)"') {
+              throw 'Could not read the Cargo package version.'
+          }
+          if ($Matches[1] -ne $version) {
+              throw "Tag version $version does not match Cargo.toml version $($Matches[1])."
+          }
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-pc-windows-msvc
+
+      - name: Build ARM64
+        shell: pwsh
+        run: .\scripts\build.ps1 -Architecture arm64
+
+      - name: Test ARM64 target
+        shell: pwsh
+        run: cargo test --locked --target aarch64-pc-windows-msvc
+
+      - name: Package ARM64
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          .\scripts\package.ps1 `
+            -RepositoryUrl "https://github.com/its-xths/java-executor" `
+            -Version $version `
+            -Architecture arm64
+
+      - name: Upload ARM64 validation files
+        uses: actions/upload-artifact@v7
+        with:
+          name: JavaExecutor-arm64-validation
+          path: |
+            dist/JavaExecutor-v*.zip
+            dist/JavaExecutor-v*.zip.sha256
+            dist/nppPluginList-entry-arm64.json
+          if-no-files-found: error
+
+      - name: Upload ARM64 release files
+        if: vars.ARM64_RUNTIME_VALIDATED == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: JavaExecutor-release-arm64
+          path: |
+            dist/JavaExecutor-v*.zip
+            dist/JavaExecutor-v*.zip.sha256
+            dist/nppPluginList-entry-arm64.json
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub Release
-    needs: build
+    needs:
+      - build
+      - arm64
+    if: always() && needs.build.result == 'success'
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
-      - name: Download release files
-        uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download x64 and x86 release files
+        uses: actions/download-artifact@v8
         with:
-          pattern: JavaExecutor-release-*
+          pattern: JavaExecutor-release-x*
           path: release-assets
           merge-multiple: true
+
+      - name: Download ARM64 release files
+        if: vars.ARM64_RUNTIME_VALIDATED == 'true' && needs.arm64.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: JavaExecutor-release-arm64
+          path: release-assets
+
+      - name: Prepare release notes
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $content = Get-Content CHANGELOG.md -Raw
+          $pattern = "(?ms)^## \[$([regex]::Escape($version))\](?:[^\r\n]*)\r?\n(.*?)(?=^## |\z)"
+          $match = [regex]::Match($content, $pattern)
+          if (-not $match.Success -or [string]::IsNullOrWhiteSpace($match.Groups[1].Value)) {
+              throw "No changelog section was found for version $version."
+          }
+          [System.IO.File]::WriteAllText('release-notes.md', $match.Groups[1].Value.Trim() + "`n", [System.Text.UTF8Encoding]::new($false))
 
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          tag_name: ${{ github.ref_name }}
+          name: Java Executor ${{ github.ref_name }}
+          body_path: release-notes.md
+          generate_release_notes: false
+          make_latest: true
+          fail_on_unmatched_files: true
           files: release-assets/*

@@ -1,25 +1,25 @@
 # Java Executor — Notepad++ Plugin List submission
 
-Add Java Executor to the architecture-specific Notepad++ Plugin List.
+Add Java Executor to the matching architecture list in the official Notepad++ Plugin List.
 
 - Plugin: Java Executor
 - Author: its-xths
 - Source: https://github.com/its-xths/java-executor
 - Architecture: [x64 / x86 / ARM64]
 - Plugin List file: [src/pl.x64.json / src/pl.x86.json / src/pl.arm64.json]
-- Version: [release version]
+- Version: 1.0.3
 - Notepad++ compatibility: 8.4.3 and newer
 
-The entry was generated from the matching release package by `scripts/package.ps1`. ARM64 was built by the native `windows-11-arm` GitHub Actions runner; x64/x86 were built by the Windows x64 runner. Its `id` is the SHA-256 fingerprint of the exact downloadable ZIP, and the release ZIP contains `JavaExecutor.dll` at its root.
+The entry was generated from the matching release ZIP by `scripts/package.ps1`. Its `id` is the SHA-256 fingerprint of that exact ZIP, and the ZIP contains `JavaExecutor.dll` at its root.
 
-Validation performed before submission:
+Validation completed before submission:
 
-- [ ] GitHub Release asset downloads successfully.
-- [ ] ZIP contains `JavaExecutor.dll` at its root.
-- [ ] DLL file version matches the Plugin List version.
-- [ ] Plugin List `id` matches the SHA-256 of the release ZIP.
-- [ ] `folder-name` and DLL basename both equal `JavaExecutor`.
-- [ ] Plugin loads in the matching architecture of Notepad++.
-- [ ] Plugin Admin listing, install, remove, and update are tested using the debug procedure in the Notepad++ manual.
+- [ ] The GitHub Release asset downloads successfully.
+- [ ] The ZIP contains `JavaExecutor.dll` at its root.
+- [ ] The DLL file version matches the Plugin List version.
+- [ ] The Plugin List `id` matches the SHA-256 of the release ZIP.
+- [ ] `folder-name` and the DLL basename are both `JavaExecutor`.
+- [ ] The plugin loads in the matching Notepad++ architecture.
+- [ ] Plugin Admin listing, installation, removal, and update have been tested.
 
-Only modify the architecture list(s) for binaries that have passed these checks.
+Only include an architecture that has passed every applicable check.
