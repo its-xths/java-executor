@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.3] - 2026-12-29
+## [1.0.3]
 
 - Added x86 and ARM64 Windows build targets alongside x64.
 - Added architecture-specific GitHub Actions builds and release packaging.
